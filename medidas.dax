@@ -1,0 +1,57 @@
+DEFINE
+MEASURE 'Ventas'[Ventas brutas] = SUM(Ventas[Bruto])
+
+MEASURE 'Ventas'[Descuentos] = SUM(Ventas[Rebaja])
+
+MEASURE 'Ventas'[Costos directos] = SUM(Ventas[Costo])
+
+MEASURE 'Ventas'[Comisiones] = SUM(Ventas[Comision])
+
+MEASURE 'Ventas'[Objetivo] = SUM(Ventas[Meta])
+
+MEASURE 'Ventas'[Unidades] = SUM(Ventas[Cantidad])
+
+MEASURE 'Ventas'[Ventas netas] = [Ventas brutas] - [Descuentos]
+
+MEASURE 'Ventas'[Contribución] = [Ventas netas] - [Costos directos] - [Comisiones]
+
+MEASURE 'Ventas'[Margen %] = DIVIDE([Contribución], [Ventas netas])
+
+MEASURE 'Ventas'[Descuento %] = DIVIDE([Descuentos], [Ventas brutas])
+
+MEASURE 'Ventas'[Cumplimiento %] = DIVIDE([Ventas netas], [Objetivo])
+
+MEASURE 'Ventas'[Brecha] = [Ventas netas] - [Objetivo]
+
+MEASURE 'Ventas'[Precio medio] = DIVIDE([Ventas netas], [Unidades])
+
+MEASURE 'Ventas'[Ventas netas año anterior] = VAR Previos = SELECTCOLUMNS(VALUES('Periodo'[MesId]), "Clave", 'Periodo'[MesId] - 100)
+RETURN IF(HASONEVALUE('Periodo'[Año]), CALCULATE([Ventas netas], REMOVEFILTERS('Periodo'), TREATAS(Previos, 'Periodo'[MesId])))
+
+MEASURE 'Ventas'[Contribución año anterior] = VAR Previos = SELECTCOLUMNS(VALUES('Periodo'[MesId]), "Clave", 'Periodo'[MesId] - 100)
+RETURN IF(HASONEVALUE('Periodo'[Año]), CALCULATE([Contribución], REMOVEFILTERS('Periodo'), TREATAS(Previos, 'Periodo'[MesId])))
+
+MEASURE 'Ventas'[Margen % año anterior] = VAR Previos = SELECTCOLUMNS(VALUES('Periodo'[MesId]), "Clave", 'Periodo'[MesId] - 100)
+RETURN IF(HASONEVALUE('Periodo'[Año]), CALCULATE([Margen %], REMOVEFILTERS('Periodo'), TREATAS(Previos, 'Periodo'[MesId])))
+
+MEASURE 'Ventas'[Variación ventas %] = DIVIDE([Ventas netas] - [Ventas netas año anterior], [Ventas netas año anterior])
+
+MEASURE 'Ventas'[Variación margen pp] = IF(NOT ISBLANK([Margen % año anterior]), 100 * ([Margen %] - [Margen % año anterior]))
+
+MEASURE 'Ventas'[Ventas netas M] = DIVIDE([Ventas netas], 1000000)
+
+MEASURE 'Ventas'[Contribución M] = DIVIDE([Contribución], 1000000)
+
+MEASURE 'Ventas'[Objetivo M] = DIVIDE([Objetivo], 1000000)
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Periodo'[Año],
+    'Canal'[Canal],
+    "Neto", [Ventas netas],
+    "Aporte", [Contribución],
+    "Margen", [Margen %],
+    "Crecimiento", [Variación ventas %],
+    "Cambio margen pp", [Variación margen pp]
+)
+ORDER BY 'Periodo'[Año], 'Canal'[Canal]

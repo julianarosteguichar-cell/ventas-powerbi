@@ -1,0 +1,7 @@
+.pbi/
+*.pbix
+*.abf
+__pycache__/
+*.pyc
+.env
+.venv/
