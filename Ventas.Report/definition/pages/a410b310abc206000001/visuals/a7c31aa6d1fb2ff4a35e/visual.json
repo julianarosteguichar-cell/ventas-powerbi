@@ -131,8 +131,11 @@
     "objects": {
       "dataPoint": [
         {
+          "selector": {
+            "metadata": "Ventas.Ventas netas M"
+          },
           "properties": {
-            "defaultColor": {
+            "fill": {
               "solid": {
                 "color": {
                   "expr": {
@@ -140,6 +143,37 @@
                       "Value": "'#007F77'"
                     }
                   }
+                }
+              }
+            }
+          }
+        },
+        {
+          "selector": {
+            "metadata": "Ventas.Objetivo M"
+          },
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#C45728'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

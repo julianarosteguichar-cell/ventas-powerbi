@@ -37,6 +37,12 @@ def add(kind,title,x,y,w,h,fields=None,accent=teal):
             vis['objects'].update(data=obj(mode=lit('Dropdown')),header=obj(show=lit(False)))
         elif kind!='tableEx':
             vis['objects']['dataPoint']=obj(defaultColor=color(accent))
+            if kind=='lineChart':
+                vis['objects']['valueAxis']=obj(showAxisTitle=lit(False))
+                if len(fields['Y'])>1:
+                    vis['objects']['dataPoint']=[
+                        dict(selector=dict(metadata='Ventas.'+m),properties=dict(fill=color(c)))
+                        for m,c in zip(fields['Y'],[teal,orange])]
             if 'Category' in fields:
                 order=fields['Category'][0] if kind=='lineChart' else fields['Y'][0]
                 vis['query']['sortDefinition']=dict(sort=[dict(field=proj(order)['field'],direction='Ascending' if kind=='lineChart' else 'Descending')])
